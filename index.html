@@ -6,13 +6,13 @@
 <title>Routine Hunter</title>
 <meta name="theme-color" content="#7c5cd6">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
-@font-face{font-family:Nunito;src:url(fonts/nunito-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Nunito;src:url(fonts/nunito-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
-@font-face{font-family:Nunito;src:url(fonts/nunito-latin-800-normal.woff2) format('woff2');font-weight:800;font-display:swap}
-@font-face{font-family:Nunito;src:url(fonts/nunito-latin-900-normal.woff2) format('woff2');font-weight:900;font-display:swap}
+@font-face{font-family:Nunito;src:url(nunito-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Nunito;src:url(nunito-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:Nunito;src:url(nunito-latin-800-normal.woff2) format('woff2');font-weight:800;font-display:swap}
+@font-face{font-family:Nunito;src:url(nunito-latin-900-normal.woff2) format('woff2');font-weight:900;font-display:swap}
 :root{--bg:#f4f1fb;--card:#fff;--ink:#2a2340;--muted:#6f6890;--accent:#7c5cd6;--accent-ink:#fff;--line:#e4def3;--soft:#ece6fa}
 [data-theme=midnight]{--bg:#0f1220;--card:#1a1f33;--ink:#e9ecf8;--muted:#9aa2c4;--accent:#8fa8ff;--accent-ink:#0f1220;--line:#2a3150;--soft:#232a45}
 [data-theme=business]{--bg:#f3f5f7;--card:#fff;--ink:#1d2733;--muted:#5d6b7a;--accent:#1f5f8b;--accent-ink:#fff;--line:#dde3e9;--soft:#e6edf3}
@@ -137,11 +137,13 @@ details summary{cursor:pointer;font-weight:800;color:var(--muted);font-size:13px
 <input type="file" id="restoreFile" accept="application/json,.json" hidden>
 <script>
 'use strict';
-const VER='0.1.0', KEY='routinehunter-v1';
+const VER='0.1.1', KEY='routinehunter-v1';
 const DAYN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const DAYL=['S','M','T','W','T','F','S'];
 const WEEK=[1,2,3,4,5,6,0];
-const EMOJIS='☀️🌙⏰💧☕🍵🛏️🧘🤸🏃🚿🦷🪒👔👕🍳🥣🥗💊📝📅📖✍️🧠🎸💻📧📵🔌🧺🧹🍽️🗑️🐕🌿🚶🙏😴🛁🧴👟🎒🔑💰📚🎯✅'.match(/\p{Extended_Pictographic}(️)?/gu);
+const EMOJI_GROUPS=[["Home & tidying", ["🧹", "🧽", "🧼", "🪣", "🧴", "🧺", "👕", "👚", "🧦", "🫧", "🪡", "🧷", "🛏️", "🛋️", "🪑", "📚", "🗄️", "📦", "🗃️", "🧸", "🪟", "🚪", "🪴", "🌿", "🍽️", "🥄", "🗑️", "♻️", "🧯", "🔧", "🪛", "🧰", "💡", "🧤", "🛒", "🐕", "🐾", "🚗", "📬"]], ["Morning & self-care", ["☀️", "🌅", "⏰", "💧", "☕", "🍵", "🚿", "🛁", "🦷", "🪥", "🪒", "💈", "🧴", "👔", "👟", "🎒", "🔑", "👓", "🍳", "🥣", "🥗", "🍎", "🥪", "💊"]], ["Health & fitness", ["🧘", "🤸", "🏃", "🚶", "🚴", "🏊", "🏋️", "💪", "🫁", "❤️", "🥤", "😴", "💤"]], ["Mind & work", ["📝", "📅", "🗓️", "✍️", "📖", "🧠", "🎯", "✅", "📋", "💻", "📧", "📱", "📵", "🔌", "💰", "🧾", "📞", "🎸", "🎧", "🙏", "⏳"]], ["Evening", ["🌙", "🌆", "🕯️", "🫖", "📺", "🧊", "🌡️", "🔒", "⭐"]]];
+const EMOJIS=[...new Set(EMOJI_GROUPS.flatMap(g=>g[1]))];
+const emojiGrid=act=>EMOJI_GROUPS.map(([n,l])=>`<div class="muted small" style="font-weight:800;margin:10px 0 2px">${n}</div><div class="emoji-pick" style="margin-top:0">${l.map(x=>`<button data-act="${act}" data-e="${x}" aria-label="${x}">${x}</button>`).join('')}</div>`).join('');
 const THEMES={lavender:['Lavender','#7c5cd6','#f4f1fb'],midnight:['Midnight','#8fa8ff','#0f1220'],business:['Business','#1f5f8b','#f3f5f7'],sunny:['Sunny','#d97a00','#fff8ec']};
 
 /* ---------- state ---------- */
@@ -421,7 +423,7 @@ function openStepSheet(i){
     <h3>${i>=0?'Edit step':'New step'}</h3>
     <div class="row"><div style="width:74px"><label class="f">Icon</label><div id="se_emoji" style="font-size:34px;text-align:center">${s.emoji}</div></div>
     <div style="flex:1"><label class="f">What you’ll do</label><input type="text" id="se_name" value="${esc(s.name)}" placeholder="e.g. Drink a glass of water" maxlength="50"></div></div>
-    <div class="emoji-pick">${EMOJIS.map(x=>`<button data-act="setStepEmoji" data-e="${x}">${x}</button>`).join('')}</div>
+    <div style="max-height:34dvh;overflow:auto">${emojiGrid('setStepEmoji')}</div>
     <label class="f">Timer (minutes, 0 = none)</label><input type="number" id="se_mins" min="0" max="180" inputmode="numeric" value="${s.mins||0}">
     <label class="f">Note (optional)</label><input type="text" id="se_note" value="${esc(s.note||'')}" maxlength="80">
     <div class="row" style="margin-top:16px">${i>=0?'<button class="btn danger" data-act="delStep">Delete</button>':''}<span style="flex:1"></span><button class="btn ghost" data-act="closeSheet">Cancel</button><button class="btn" data-act="saveStep">Save</button></div>
@@ -430,7 +432,7 @@ function openStepSheet(i){
 }
 function openEmojiSheet(){
   document.getElementById('sheet').innerHTML=`<div class="sheet-bg" data-act="closeSheet"><div class="sheet" data-stop><h3>Pick an icon</h3>
-  <div class="emoji-pick">${EMOJIS.map(x=>`<button data-act="setRoutineEmoji" data-e="${x}">${x}</button>`).join('')}</div>
+  ${emojiGrid('setRoutineEmoji')}
   <label class="f">Or type any emoji</label><div class="row"><input type="text" id="cust_emoji" maxlength="4"><button class="btn" data-act="setRoutineEmoji" data-custom="1">Use</button></div></div></div>`;
 }
 const closeSheet=()=>{document.getElementById('sheet').innerHTML='';ui.stepEdit=null};

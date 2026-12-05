@@ -1,5 +1,5 @@
-const CACHE='routine-hunter-0.1.0';
-const FILES=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','fonts/nunito-latin-400-normal.woff2','fonts/nunito-latin-700-normal.woff2','fonts/nunito-latin-800-normal.woff2','fonts/nunito-latin-900-normal.woff2'];
+const CACHE='routine-hunter-0.1.1';
+const FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','nunito-latin-400-normal.woff2','nunito-latin-700-normal.woff2','nunito-latin-800-normal.woff2','nunito-latin-900-normal.woff2'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
